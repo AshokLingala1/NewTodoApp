@@ -1,26 +1,30 @@
 package com.cevatraining.jsf.todo.controller;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
 import java.util.List;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.component.UICommand;
-import javax.faces.component.UIForm;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
-import javax.inject.Inject;
 
 import com.cevatraining.jsf.todo.model.Todo;
 import com.cevatraining.jsf.todo.service.impl.TodoServiceImpl;
 
-@ManagedBean
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.component.UICommand;
+import jakarta.faces.component.UIForm;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
+import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+
+@Named
 @ViewScoped
-public class TodoPrime {
+public class TodoPrime implements Serializable {
+	
+	private static final long serialVersionUID = 1L;
 
 	// confirmation dialog variables
 	private String message = "";

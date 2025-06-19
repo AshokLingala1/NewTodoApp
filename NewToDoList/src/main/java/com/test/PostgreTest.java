@@ -10,7 +10,7 @@ public class PostgreTest {
 	public static void main(String args[]) {
 		System.out.println("Hello World!!!");
 		
-		try (Connection connection = DriverManager.getConnection("jdbc:postgresql://localhost:5432/postgres", "postgres", "root")) {
+		try (Connection connection = DriverManager.getConnection("jdbc:postgresql://localhost:5432/postgres", "postgres", "admin123")) {
 			 
             System.out.println("Connected to PostgreSQL database!");
             Statement statement = connection.createStatement();

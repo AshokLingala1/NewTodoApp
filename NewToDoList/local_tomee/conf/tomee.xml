@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tomee>
 
-	<Resource id="applicationPetstoreDS" type="javax.sql.DataSource">
+	<Resource id="applicationPetstoreDS" type="jakarta.sql.DataSource">
 	    jdbcDriver org.postgresql.Driver
 		jdbcUrl    jdbc:postgresql://localhost:5432/postgres
 		userName   postgres
-		password   root
+		password   admin123
 		jtaManaged true
 	</Resource>
 	
-	<Resource id="applicationLocalDS" type="javax.sql.DataSource">
+	<Resource id="applicationLocalDS" type="jakarta.sql.DataSource">
 	    jdbcDriver org.postgresql.Driver
 		jdbcUrl    jdbc:postgresql://localhost:5432/postgres
 		userName   postgres
-		password   root
+		password   admin123
 		jtaManaged false
 	</Resource>
 	

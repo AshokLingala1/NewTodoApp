@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
 	<modelVersion>4.0.0</modelVersion>
@@ -7,7 +8,7 @@
 	<artifactId>ToDoList</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<packaging>war</packaging>
-	<name>todolist application using Java EE 6</name>
+	<name>todolist application using jakarta EE 10</name>
 
 	<repositories>
 		<repository>
@@ -18,20 +19,19 @@
 		</repository>
 	</repositories>
 
-
 	<properties>
-		<version.java>1.8</version.java>
+		<version.java>17</version.java>
 		<version.openejb>4.6.0</version.openejb>
 		<version.openejb.javaee-api>6.0-5</version.openejb.javaee-api>
 		<version.tomee>1.6.0-SNAPSHOT</version.tomee>
-		<version.myfaces>2.1.12</version.myfaces>
-		<version.maven.war.plugin>2.4</version.maven.war.plugin>
-		<version.maven.compiler.plugin>3.1</version.maven.compiler.plugin>
-		<version.maven.surefire.plugin>2.16</version.maven.surefire.plugin>
+		<version.hibernate>6.2.7.Final</version.hibernate>
+		<version.maven.war.plugin>3.2.3</version.maven.war.plugin>
+		<version.maven.compiler.plugin>3.8.1</version.maven.compiler.plugin>
+		<version.maven.surefire.plugin>2.22.2</version.maven.surefire.plugin>
+		<version.maven.resources.plugin>3.2.0</version.maven.resources.plugin>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 		<maven.resources.overwrite>true</maven.resources.overwrite>
-
 	</properties>
 
 	<dependencies>
@@ -41,51 +41,64 @@
 			<version>4.6.0</version>
 			<scope>provided</scope>
 		</dependency>
+		
+		<!-- Jakarta EE 10 API -->
 		<dependency>
-			<groupId>org.apache.openejb</groupId>
-			<artifactId>javaee-api</artifactId>
-			<version>${version.openejb.javaee-api}</version>
+			<groupId>jakarta.platform</groupId>
+			<artifactId>jakarta.jakartaee-api</artifactId>
+			<version>10.0.0</version>
 			<scope>provided</scope>
 		</dependency>
 
-
+		<!-- Updated MyFaces Core for Jakarta EE 10 compatibility -->
 		<dependency>
 			<groupId>org.apache.myfaces.core</groupId>
 			<artifactId>myfaces-api</artifactId>
-			<version>${version.myfaces}</version>
-			<scope>provided</scope>
+			<version>4.0.2</version>
 		</dependency>
+
+		<dependency>
+			<groupId>org.apache.myfaces.core</groupId>
+			<artifactId>myfaces-impl</artifactId>
+			<version>4.0.2</version>
+		</dependency>
+
+		<!-- Updated PrimeFaces to latest stable version for Jakarta EE 10 -->
 		<dependency>
 			<groupId>org.primefaces</groupId>
 			<artifactId>primefaces</artifactId>
-			<version>5.2</version>
-			<scope>provided</scope>
+			<version>14.0.5</version>
+			<classifier>jakarta</classifier>
 		</dependency>
 
 		<dependency>
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
-			<version>9.4-1204-jdbc42</version>
+			<version>42.6.0</version>
 			<scope>provided</scope>
 		</dependency>
-				<dependency>
+		
+		<dependency>
 			<groupId>junit</groupId>
 			<artifactId>junit</artifactId>
-			<version>4.12</version>
+			<version>4.13.2</version>
+			<scope>test</scope>
 		</dependency>
-		    <dependency>
-                <groupId>org.seleniumhq.selenium</groupId>
-                <artifactId>selenium-java</artifactId>
-                <version>2.53.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.seleniumhq.selenium</groupId>
-                <artifactId>htmlunit-driver</artifactId>
-                <version>2.21</version>
-            </dependency>
 		
+		<dependency>
+			<groupId>org.seleniumhq.selenium</groupId>
+			<artifactId>selenium-java</artifactId>
+			<version>4.11.0</version>
+			<scope>test</scope>
+		</dependency>
+		
+		<dependency>
+			<groupId>org.seleniumhq.selenium</groupId>
+			<artifactId>htmlunit-driver</artifactId>
+			<version>4.11.0</version>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
-	
 
 	<build>
 		<finalName>todolist</finalName>
@@ -113,10 +126,17 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-war-plugin</artifactId>
 				<version>${version.maven.war.plugin}</version>
+				<configuration>
+					<warName>todolist</warName>
+					<outputDirectory>${workspace.location}/webapps</outputDirectory>
+					<failOnMissingWebXml>false</failOnMissingWebXml>
+				</configuration>
 			</plugin>
+
 			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-resources-plugin</artifactId>
-				<version>2.7</version>
+				<version>${version.maven.resources.plugin}</version>
 				<executions>
 					<execution>
 						<id>copy-configs</id>
@@ -156,16 +176,6 @@
 					</execution>
 				</executions>
 			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-war-plugin</artifactId>
-				<version>${version.maven.war.plugin}</version>
-				<configuration>
-				  <warName>todolist</warName>
-				  <outputDirectory>${workspace.location}/webapps</outputDirectory>
-				</configuration>
-			</plugin>
-
 		</plugins>
 	</build>
 </project>
