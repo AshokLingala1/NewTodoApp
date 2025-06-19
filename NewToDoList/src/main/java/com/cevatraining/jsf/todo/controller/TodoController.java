@@ -65,6 +65,7 @@ public class TodoController implements Serializable {
 		return null;
 	}
 
+	//save todo
 	public String save() {
 		todos.add(todoNew);
 		todoService.createTodo(todoNew);
