@@ -15,7 +15,7 @@
         <!-- Explicit entity class -->
         <class>com.cevatraining.jsf.todo.model.Todo</class>
 
-        <!-- Prevent scanning unlisted classes -->
+        <!-- Preve  nt scanning unlisted classes -->
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <!-- OpenJPA-specific options -->
