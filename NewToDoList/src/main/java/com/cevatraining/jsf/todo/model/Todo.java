@@ -1,10 +1,13 @@
 package com.cevatraining.jsf.todo.model;
 
+import java.io.Serializable;
 import java.util.Calendar;
 
+import jakarta.inject.Named;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
@@ -13,12 +16,18 @@ import jakarta.persistence.Transient;
 import jakarta.xml.bind.annotation.XmlRootElement;
 
 @Entity
-@Table(schema = "public.todo")
-@NamedQueries({ @NamedQuery(name = Todo.FIND_ALL, query = "SELECT t FROM Todo t order by t.id") })
+@Table(name = "todo")
+@NamedQueries({
+    @NamedQuery(name = Todo.FIND_ALL, query = "SELECT t FROM Todo t ORDER BY t.id")
+})
 @XmlRootElement
 public class Todo {
+	/**
+	 * 
+	 */
+
 	@Id
-	@GeneratedValue
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
 
 	@Column

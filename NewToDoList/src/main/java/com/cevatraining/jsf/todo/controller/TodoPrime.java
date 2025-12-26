@@ -2,218 +2,156 @@ package com.cevatraining.jsf.todo.controller;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-
 import java.util.List;
 
-
-import com.cevatraining.jsf.todo.model.Todo;
-import com.cevatraining.jsf.todo.service.impl.TodoServiceImpl;
-
 import jakarta.annotation.PostConstruct;
+import jakarta.enterprise.context.SessionScoped;
 import jakarta.faces.application.FacesMessage;
-import jakarta.faces.component.UICommand;
-import jakarta.faces.component.UIForm;
 import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.ActionEvent;
 import jakarta.faces.model.SelectItem;
-import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
-@Named
-@ViewScoped
+import org.primefaces.event.RowEditEvent;
+import org.primefaces.model.LazyDataModel;
+
+import com.cevatraining.jsf.todo.dto.TodoDTO;
+import com.cevatraining.jsf.todo.lazy.TodoLazyDataModel;
+import com.cevatraining.jsf.todo.mapper.TodoMapper;
+import com.cevatraining.jsf.todo.model.Todo;
+import com.cevatraining.jsf.todo.service.TodoService;
+
+@Named("todoPrime")
+@SessionScoped
 public class TodoPrime implements Serializable {
-	
-	private static final long serialVersionUID = 1L;
 
-	// confirmation dialog variables
-	private String message = "";
-	private boolean editDisabled = false;
+    private static final long serialVersionUID = 1L;
 
-	// domain model related variables
-	private List<Todo> todos;
-	private Todo todo;
-	private Todo todoEdit;
-	private Todo todoNew;
+    @Inject
+    private TodoService todoService;
 
-	// JavaServerFaces related variables
-	private UIForm form;
-	private UIForm tableForm;
-	private UICommand addCommand;
+    @Inject
+    private TodoLazyDataModel lazyModel;
 
-	@Inject
-	private TodoServiceImpl todoService;
+    private boolean formVisible = false;
 
-	public TodoPrime() {
-		todos = new ArrayList<Todo>();
-	}
+    private TodoDTO todoNew = new TodoDTO();
 
-	@PostConstruct
-	public void init() {
-		todos = todoService.findAllTodos();
-	}
+    private List<TodoDTO> filteredTodos;
 
-	public String addNew() {
-		todoNew = new Todo("", "", 3);
-		form.setRendered(true);
-		addCommand.setRendered(false);
-		return null;
-	}
+    private List<SelectItem> priorities;
 
-	public String save() {
-		todoService.createTodo(todoNew);
-		todos = todoService.findAllTodos();
-		setGlobalMessage("add");
-		form.setRendered(false);
-		addCommand.setRendered(true);
-		return null;
-	}
+    @PostConstruct
+    public void init() {
+        initPriorities();
+        todoNew.setPriority(3);
+    }
 
-	public String cancel() {
-		todoNew = null;
-		form.setRendered(false);
-		addCommand.setRendered(true);
-		return null;
-	}
+    private void initPriorities() {
+        priorities = new ArrayList<>();
+        priorities.add(new SelectItem(3, "Low"));
+        priorities.add(new SelectItem(2, "Medium"));
+        priorities.add(new SelectItem(1, "High"));
+    }
 
-	public String delete() {
-		todoService.deleteTodo(todo);
-		todos = todoService.findAllTodos();
-		setGlobalMessage("delete");
-		return null;
-	}
+    // ---------- VALIDATION ----------
+    private boolean validateTodo(TodoDTO dto, boolean isEdit) {
+        FacesContext context = FacesContext.getCurrentInstance();
+        boolean valid = true;
 
-	public String edit() {
-		setEditDisabled(true);
-		todo.setEdit(true);
-		todoEdit = new Todo();
-		todoEdit.setId(todo.getId());
-		todoEdit.setPriority(todo.getPriority());
-		todoEdit.setTitle(todo.getTitle());
-		todoEdit.setEdit(false);
-		todoEdit.setDescription(todo.getDescription());
-		return null;
-	}
+        if (dto.getTitle() == null || dto.getTitle().trim().isEmpty()) {
+            context.addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, 
+                            (isEdit ? "Edit Error" : "Validation Error"),
+                            "Title cannot be empty"));
+            valid = false;
+        }
 
-	public String editSave() {
-		setEditDisabled(false);
-		todo.setEdit(false);
-		todoService.editTodo(todo);
-		todos = todoService.findAllTodos();
-		setGlobalMessage("edit");
-		return null;
-	}
+        if (dto.getDescription() == null || dto.getDescription().trim().isEmpty()) {
+            context.addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, 
+                            (isEdit ? "Edit Error" : "Validation Error"),
+                            "Description cannot be empty"));
+            valid = false;
+        }
 
-	public String editReset() {
-		setEditDisabled(false);
-		todo.setEdit(false);
-		todo.setId(todoEdit.getId());
-		todo.setPriority(todoEdit.getPriority());
-		todo.setTitle(todoEdit.getTitle());
-		todo.setDescription(todoEdit.getDescription());
-		return null;
-	}
+        if (dto.getPriority() == 0 || dto.getPriority() <= 0) {
+            context.addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, 
+                            (isEdit ? "Edit Error" : "Validation Error"),
+                            "Priority must be selected"));
+            valid = false;
+        }
 
-	public void displayTable(ActionEvent event) {
-		if (event.getComponent().getId().equalsIgnoreCase("hide")) {
-			tableForm.setRendered(false);
-		} else {
-			tableForm.setRendered(true);
-		}
-	}
+        return valid;
+    }
 
-	public void refreshTable() {
-	}
+    // ---------- GETTERS & SETTERS ----------
+    public boolean isFormVisible() { return formVisible; }
+    public void setFormVisible(boolean formVisible) { this.formVisible = formVisible; }
 
-	public List<SelectItem> getPriorities() {
-		List<SelectItem> list = new ArrayList<SelectItem>();
-		list.add(new SelectItem(1, "High"));
-		list.add(new SelectItem(2, "Medium"));
-		list.add(new SelectItem(3, "Low"));
-		return list;
-	}
+    public TodoDTO getTodoNew() { return todoNew; }
+    public void setTodoNew(TodoDTO todoNew) { this.todoNew = todoNew; }
 
-	public void setGlobalMessage(String type) {
-		FacesContext context = FacesContext.getCurrentInstance();
-		if (type.equals("add")) {
-			context.addMessage(null, new FacesMessage("Added the new record successfully"));
-		} else if (type.equals("edit")) {
-			context.addMessage(null, new FacesMessage("Edited the selected record successfully"));
-		} else if (type.equals("delete")) {
-			context.addMessage(null, new FacesMessage("Deleted the selected record successfully"));
-		}
-	}
+    public LazyDataModel<TodoDTO> getLazyModel() { return lazyModel; }
 
-	public void confirm(ActionEvent actionEvent) {
-	}
+    public List<TodoDTO> getFilteredTodos() { return filteredTodos; }
+    public void setFilteredTodos(List<TodoDTO> filteredTodos) { this.filteredTodos = filteredTodos; }
 
-	public void addMessage(String summary, String detail) {
-		FacesMessage message = new FacesMessage(FacesMessage.SEVERITY_INFO, summary, detail);
-		FacesContext.getCurrentInstance().addMessage(null, message);
-	}
+    public List<SelectItem> getPriorities() { return priorities; }
 
-	public String getMessage() {
-		return message;
-	}
+    public void showAddForm() {
+        this.formVisible = true;
+        this.todoNew = new TodoDTO();
+        this.todoNew.setPriority(3);
+    }
 
-	public void setMessage(String message) {
-		this.message = message;
-	}
+    public void save() {
 
-	public boolean isEditDisabled() {
-		return editDisabled;
-	}
+        // ★ VALIDATION ★
+        if (!validateTodo(todoNew, false)) {
+            return; // stop saving
+        }
 
-	public void setEditDisabled(boolean editDisabled) {
-		this.editDisabled = editDisabled;
-	}
+        Todo entity = TodoMapper.toEntity(todoNew);
+        todoService.createTodo(entity);
 
-	public List<Todo> getTodos() {
-		return todos;
-	}
+        // Reset form
+        formVisible = false;
 
-	public void setTodos(List<Todo> todos) {
-		this.todos = todos;
-	}
+        FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_INFO, "Saved", "Todo Added Successfully"));
+    }
 
-	public Todo getTodo() {
-		return todo;
-	}
+    public void cancel() {
+        this.formVisible = false;
+        this.todoNew = new TodoDTO();
+    }
 
-	public void setTodo(Todo todo) {
-		this.todo = todo;
-	}
+    public void delete(TodoDTO todoDto) {
+        todoService.deleteTodo(TodoMapper.toEntity(todoDto));
+        FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_INFO, "Deleted", "Todo Deleted Successfully"));
+    }
 
-	public Todo getTodoNew() {
-		return todoNew;
-	}
+    public void onRowEdit(RowEditEvent<TodoDTO> event) {
+        TodoDTO dto = event.getObject();
 
-	public void setTodoNew(Todo todoNew) {
-		this.todoNew = todoNew;
-	}
+        // ★ VALIDATION ★
+        if (!validateTodo(dto, true)) {
+            // Stop update and revert UI changes automatically
+            FacesContext.getCurrentInstance().validationFailed();
+            return;
+        }
 
-	public UIForm getForm() {
-		return form;
-	}
+        todoService.editTodo(TodoMapper.toEntity(dto));
 
-	public void setForm(UIForm form) {
-		this.form = form;
-	}
+        FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_INFO, "Updated", "Todo Updated Successfully"));
+    }
 
-	public UICommand getAddCommand() {
-		return addCommand;
-	}
-
-	public void setAddCommand(UICommand addCommand) {
-		this.addCommand = addCommand;
-	}
-
-	public UIForm getTableForm() {
-		return tableForm;
-	}
-
-	public void setTableForm(UIForm tableForm) {
-		this.tableForm = tableForm;
-	}
-
+    public void onRowCancel(RowEditEvent<TodoDTO> event) {
+        FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_WARN, "Cancelled", "Edit Cancelled"));
+    }
 }

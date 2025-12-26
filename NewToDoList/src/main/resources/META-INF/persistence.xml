@@ -1,59 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <persistence version="3.0"
-             xmlns="https://jakarta.ee/xml/ns/persistence"
-             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
-                                 https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
+    xmlns="https://jakarta.ee/xml/ns/persistence"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
+                        https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
 
     <persistence-unit name="applicationTodoPU" transaction-type="JTA">
-        <!-- Use OpenJPA (comes pre-installed with TomEE 10) -->
+
+        <!-- OpenJPA Provider -->
         <provider>org.apache.openjpa.persistence.PersistenceProviderImpl</provider>
 
-        <!-- Use JTA datasource configured in TomEE -->
-        <jta-data-source>java:openejb/Resource/applicationPetstoreDS</jta-data-source>
+        <!-- PostgreSQL JTA Datasource -->
+        <jta-data-source>java:openejb/Resource/PostgresDS</jta-data-source>
 
-        <!-- Explicit entity class -->
+        <!-- Explicit Entity -->
         <class>com.cevatraining.jsf.todo.model.Todo</class>
 
-        <!-- Preve  nt scanning unlisted classes -->
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
-        <!-- OpenJPA-specific options -->
         <properties>
-            <property name="openejb.jpa.init-entitymanager" value="true"/>
+            <!-- Auto schema creation -->
             <property name="openjpa.jdbc.SynchronizeMappings" value="buildSchema(ForeignKeys=true)"/>
-            <property name="openjpa.Log"
-                      value="DefaultLevel=WARN, Runtime=INFO, Tool=INFO, SQL=TRACE"/>
+
+            <!-- PostgreSQL Dictionary -->
             <property name="openjpa.jdbc.DBDictionary"
                       value="SupportsMultipleNontransactionalResultSets=false,
                              RequiresAutoCommitForMetaData=false"/>
-        </properties>
-    </persistence-unit>
-    
-    
-    <persistence-unit name="applicationTodoLocalPU" transaction-type="JTA">
-        <!-- Use OpenJPA (comes pre-installed with TomEE 10) -->
-        <provider>org.apache.openjpa.persistence.PersistenceProviderImpl</provider>
 
-        <!-- Use JTA datasource configured in TomEE -->
-        <jta-data-source>java:openejb/Resource/applicationLocalDS</jta-data-source>
-
-        <!-- Explicit entity class -->
-        <class>com.cevatraining.jsf.todo.model.Todo</class>
-
-        <!-- Prevent scanning unlisted classes -->
-        <exclude-unlisted-classes>true</exclude-unlisted-classes>
-
-        <!-- OpenJPA-specific options -->
-        <properties>
-            <property name="openejb.jpa.init-entitymanager" value="true"/>
-            <property name="openjpa.jdbc.SynchronizeMappings" value="buildSchema(ForeignKeys=true)"/>
+            <!-- Logging -->
             <property name="openjpa.Log"
-                      value="DefaultLevel=WARN, Runtime=INFO, Tool=INFO, SQL=TRACE"/>
-            <property name="openjpa.jdbc.DBDictionary"
-                      value="SupportsMultipleNontransactionalResultSets=false,
-                             RequiresAutoCommitForMetaData=false"/>
+                      value="DefaultLevel=WARN, SQL=TRACE"/>
         </properties>
+
     </persistence-unit>
-    
+
 </persistence>

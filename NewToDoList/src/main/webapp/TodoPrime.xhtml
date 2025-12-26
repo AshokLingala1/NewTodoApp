@@ -1,159 +1,164 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:f="http://xmlns.jcp.org/jsf/core"
-      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
       xmlns:p="http://primefaces.org/ui">
 
 <h:head>
-	<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1" />
-	<title>Primefaces</title>
-	<link rel="stylesheet" href="mystyle.css" type="text/css" />
-	<link rel="stylesheet" href="growl.css" type="text/css" />
+    <title>Primefaces Todo List</title>
 </h:head>
 
 <h:body>
 
-	<h3>Todo list Primefaces</h3>
+<h3>Todo List Primefaces</h3>
 
-	<f:view>
+<p:growl id="growl" life="4000" showDetail="true" />
 
-		<h:form binding="#{todoPrime.form}" rendered="false" styleClass="todo">
-			<h:panelGrid columns="2">
-				<h:outputText value="Title"></h:outputText>
-				<h:inputText value="#{todoPrime.todoNew.title}" required="true"
-					requiredMessage="Title is required">
-				</h:inputText>
-				<h:outputText value="Description"></h:outputText>
-				<h:inputTextarea value="#{todoPrime.todoNew.description}" cols="40"
-					rows="4"></h:inputTextarea>
-				<h:outputText value="Prio"></h:outputText>
-				<h:selectOneMenu validatorMessage="required"
-					value="#{todoPrime.todoNew.priority}">
-					<f:selectItems value="#{todoPrime.priorities}" />
-				</h:selectOneMenu>
-			</h:panelGrid>
-			<h:panelGroup>
-				<h:commandButton action="#{todoPrime.save}" value="Save"
-					accesskey="s">
-				</h:commandButton>
-				<h:commandButton action="#{todoPrime.cancel}" value="Cancel"
-					accesskey="c" immediate="true">
-				</h:commandButton>
-			</h:panelGroup>
-		</h:form>
+<!-- ADD TODO FORM -->
+<p:outputPanel id="addPanel">
+    <h:form id="addForm" rendered="#{todoPrime.formVisible}">
+        <h:panelGrid columns="2">
 
-		<h:form>
-			<h:panelGrid columns="4">
-				<h:commandButton value="Add new Todo"
-					binding="#{todoPrime.addCommand}" action="#{todoPrime.addNew}" />
-				<p:spacer width="40" height="10" />
-				<h:commandButton id="hide"
-					actionListener="#{todoPrime.displayTable}" value="Hide Table">
-				</h:commandButton>
-				<p:spacer width="40" height="10" />
-				<h:commandButton id="show"
-					actionListener="#{todoPrime.displayTable}" value="Show Table">
-				</h:commandButton>
-				<p:spacer width="40" height="10" />
-				<h:commandButton action="Todo" value="Goto Jsf" />
-			</h:panelGrid>
-		</h:form>
+            <h:outputText value="Title"/>
+            <p:inputText value="#{todoPrime.todoNew.title}" 
+                         required="true"
+                         requiredMessage="Title cannot be empty"/>
 
-		<h:form binding="#{todoPrime.tableForm}">
+            <h:outputText value="Description"/>
+            <p:inputTextarea value="#{todoPrime.todoNew.description}" 
+                             cols="40" rows="4"
+                             required="true"
+                             requiredMessage="Description cannot be empty"/>
 
-			<h:dataTable var="todo" value="#{todoPrime.todos}" styleClass="todo"
-				headerClass="todoheader" columnClasses="first, rest"
-				id="todoDataTable">
+            <h:outputText value="Priority"/>
+            <p:selectOneMenu value="#{todoPrime.todoNew.priority}" 
+                             required="true"
+                             requiredMessage="Priority must be selected">
+                <f:selectItems value="#{todoPrime.priorities}" var="p"
+                               itemValue="#{p.value}" itemLabel="#{p.label}" />
+            </p:selectOneMenu>
 
-				<h:column>
-					<f:facet name="header">
-						<h:column>
-							<h:outputText value="Prio"></h:outputText>
-						</h:column>
-					</f:facet>
-					<h:selectOneMenu value="#{todo.priority}" rendered="#{todo.edit}">
-						<f:selectItems value="#{todoPrime.priorities}" />
-					</h:selectOneMenu>
-					<h:outputText value="#{todo.priority}" rendered="#{not todo.edit}"></h:outputText>
-				</h:column>
+        </h:panelGrid>
 
-				<h:column>
-					<f:facet name="header">
-						<h:column>
-							<h:outputText value="Title"></h:outputText>
-						</h:column>
-					</f:facet>
-					<h:inputText value="#{todo.title}" rendered="#{todo.edit}"></h:inputText>
-					<h:outputText value="#{todo.title}" rendered="#{not todo.edit}"></h:outputText>
+        <p:commandButton value="Save"
+                         action="#{todoPrime.save}"
+                         update="tableForm growl addPanel"/>
 
-				</h:column>
+        <p:commandButton value="Cancel"
+                         action="#{todoPrime.cancel}"
+                         immediate="true"
+                         update="addPanel"/>
+    </h:form>
+</p:outputPanel>
 
-				<h:column>
-					<f:facet name="header">
-						<h:column>
-							<h:outputText value="Description"></h:outputText>
-						</h:column>
-					</f:facet>
-					<h:inputText value="#{todo.description}" rendered="#{todo.edit}"></h:inputText>
-					<h:outputText value="#{todo.description}"
-						rendered="#{not todo.edit}"></h:outputText>
-				</h:column>
+<p:spacer height="10"/>
 
-				<h:column>
+<!-- ADD BUTTON -->
+<h:form>
+    <p:commandButton value="Add New Todo"
+                     action="#{todoPrime.showAddForm}"
+                     update="addPanel"/>
+</h:form>
 
-					<p:growl id="message" life="1000" />
+<p:spacer height="10"/>
 
-					<f:facet name="header">
-						<h:column>
-							<h:outputText value="Actions"></h:outputText>
-						</h:column>
-					</f:facet>
-					<p:commandButton id="edit" value="Edit" update="@(.todo)"
-						action="#{todoPrime.edit}" disabled="#{todoPrime.editDisabled}"
-						rendered="#{not todo.edit}">
-						<f:setPropertyActionListener target="#{todoPrime.todo}"
-							value="#{todo}" />
-					</p:commandButton>
+<!-- TODO TABLE -->
+<h:form id="tableForm">
 
-					<p:commandButton value="Delete" action="#{todoPrime.delete}"
-						update="@(.todo)" rendered="#{not todo.edit}"
-						disabled="#{todoPrime.editDisabled}">
-						<f:setPropertyActionListener target="#{todoPrime.todo}"
-							value="#{todo}" />
-						<p:confirm header="Confirmation" message="Are you sure?"
-							icon="ui-icon-alert" />
+    <p:growl id="growl" life="3000"/>
 
-					</p:commandButton>
+<p:dataTable id="todoTable"
+             var="todo"
+             value="#{todoPrime.lazyModel}"
+             lazy="true"
+             filteredValue="#{todoPrime.filteredTodos}"
+             paginator="true"
+             rows="5"
+             rowKey="#{todo.id}"
+             editable="true"
+             sortMode="single"
+             widgetVar="todoTableWidget">
 
-					<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-						<div align="center">
-							<p:commandButton value="Yes" type="button"
-								styleClass="ui-confirmdialog-yes" icon="ui-icon-check" />
-							<p:commandButton value="No" type="button"
-								styleClass="ui-confirmdialog-no" icon="ui-icon-close" />
-						</div>
-					</p:confirmDialog>
+    <!-- PRIORITY -->
+    <p:column headerText="Priority"
+              sortBy="#{todo.priority}"
+              filterBy="#{todo.priority}"
+              filterMatchMode="exact">
 
-					<p:commandButton id="save" value="Save" update="@(.todo)"
-						action="#{todoPrime.editSave}" rendered="#{todo.edit}">
-						<f:setPropertyActionListener target="#{todoPrime.todo}"
-							value="#{todo}" />
-					</p:commandButton>
-					<p:commandButton id="reset" value="Reset" update="@(.todo)"
-						action="#{todoPrime.editReset}" rendered="#{todo.edit}">
-						<f:setPropertyActionListener target="#{todoPrime.todo}"
-							value="#{todo}" />
-					</p:commandButton>
-				</h:column>
+        <p:cellEditor>
+            <f:facet name="output">
+                <h:outputText value="#{todo.priority}"/>
+            </f:facet>
+            <f:facet name="input">
+                <p:selectOneMenu value="#{todo.priority}" 
+                                 required="true"
+                                 validatorMessage="Priority is required!">
+                    <f:selectItems value="#{todoPrime.priorities}" var="p"
+                                   itemValue="#{p.value}" itemLabel="#{p.label}" />
+                </p:selectOneMenu>
+            </f:facet>
+        </p:cellEditor>
+    </p:column>
 
-			</h:dataTable>
+    <!-- TITLE -->
+    <p:column headerText="Title"
+              sortBy="#{todo.title}"
+              filterBy="#{todo.title}"
+              filterMatchMode="contains">
+        <p:cellEditor>
+            <f:facet name="output">
+                <h:outputText value="#{todo.title}"/>
+            </f:facet>
+            <f:facet name="input">
+                <p:inputText value="#{todo.title}"
+                             required="true"
+                             validatorMessage="Title cannot be empty!"/>
+            </f:facet>
+        </p:cellEditor>
+    </p:column>
 
-		</h:form>
+    <!-- DESCRIPTION -->
+    <p:column headerText="Description"
+              sortBy="#{todo.description}"
+              filterBy="#{todo.description}"
+              filterMatchMode="contains">
+        <p:cellEditor>
+            <f:facet name="output">
+                <h:outputText value="#{todo.description}"/>
+            </f:facet>
+            <f:facet name="input">
+                <p:inputTextarea value="#{todo.description}"
+                                 cols="30" rows="2"
+                                 required="true"
+                                 validatorMessage="Description cannot be empty!"/>
+            </f:facet>
+        </p:cellEditor>
+    </p:column>
 
+    <!-- EDIT -->
+    <p:column headerText="Edit">
+        <p:rowEditor />
+    </p:column>
 
+    <!-- DELETE -->
+    <p:column headerText="Delete">
+        <p:commandButton icon="pi pi-trash"
+                         action="#{todoPrime.delete(todo)}"
+                         update="tableForm growl"/>
+    </p:column>
 
-	</f:view>
+    <!-- EVENTS -->
+    <p:ajax event="rowEdit"
+            listener="#{todoPrime.onRowEdit}"
+            update="growl"/>
+
+    <p:ajax event="rowEditCancel"
+            listener="#{todoPrime.onRowCancel}"
+            update="growl"/>
+
+</p:dataTable>
+
+</h:form>
+
 </h:body>
-
 </html>
